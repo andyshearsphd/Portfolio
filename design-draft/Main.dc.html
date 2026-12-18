@@ -206,6 +206,7 @@ a{color:#2AAFAA}a:hover{color:#7FE0DB}
 <a href="mailto:andyshearsphd@gmail.com" style="min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 999px; background: #2AAFAA; color: #0E1A20; font-weight: 600; text-decoration: none">Email me</a>
 <a href="https://www.linkedin.com/in/andrewshears" style="min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #2AAFAA; text-decoration: none">LinkedIn</a>
 <a href="https://andyshearsphd.github.io/Arcade/" style="min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #2AAFAA; text-decoration: none">Play the Arcade</a>
+<a href="https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#" target="_blank" rel="noopener" style="min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #2AAFAA; text-decoration: none">Maps by Andy Shears</a>
 </div>
 </div>
 </footer>
@@ -241,8 +242,7 @@ class Component extends DCLogic {
       { t: 'Hyde Park Township · 2022', src: '/_blob/410641a77908447332c748d24ae3fc5b', href: '', tgt: '_self', link: false },
       { t: 'Bolton Valley ski map · 2021', src: '/_blob/ee3b7d88f1b7886cef9d43f00b8d836b', href: '', tgt: '_self', link: false },
       { t: 'Wedding venue map · 2018', src: '/_blob/106cbd652617613d5e262cff5f9c4c37', href: '', tgt: '_self', link: false },
-      { t: 'Downtown parking map · 2018', src: '/_blob/50e654dd88d990cdc0d6b5a603470d13', href: '', tgt: '_self', link: false },
-      { t: 'Thinking Big Data in Geography · 2018 (co-editor)', src: '/_blob/de3491dbdfa46f6b062ebdc0c9a1f414', href: 'https://www.jstor.org/stable/j.ctt21h4z6m', tgt: '_blank', link: true, lab: 'Read >', pos: 'center top' }
+      { t: 'Downtown parking map · 2018', src: '/_blob/50e654dd88d990cdc0d6b5a603470d13', href: '', tgt: '_self', link: false }
       ]; return rows.map(function (t) { var on = !!(s.lb && s.lb.t === t.t); return Object.assign({ lab: 'Zoom >' }, t, { view: !t.link, viewText: on ? 'Close ×' : 'View >', cur: t.link ? 'default' : 'pointer', st: 'background: #1C2B35; border-radius: 10px; overflow: hidden; cursor: ' + (t.link ? 'default' : 'pointer') + (on ? '; grid-column: 1 / -1' : ''), imgSt: on ? 'width: 100%; height: 480px; object-fit: contain; background: #0E1A20; display: block' : 'width: 100%; height: 120px; object-fit: cover; display: block' + (t.pos ? '; object-position: ' + t.pos : ''), open: function () { if (!t.link) self.setState({ lb: on ? null : t }); } }); }); })(),
       cards: data.map(function (c) {
         var on = s.open === c.title;
