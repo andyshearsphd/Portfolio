@@ -223,7 +223,7 @@ class Component extends DCLogic {
       { title: 'The Ultimate Muncie Map', cat: 'CARTOGRAPHY · PRINT', aud: ['gis', 'design'], img: '', blurb: 'The most comprehensive Muncie map possible, made to be legible and beautiful. About 1,200 sold across two editions; this is the first.', meta: 'Early 2019', href: 'https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#ultimate-muncie', cta: 'Explore >', ext: true, src: '/_blob/27a14a445189666ac54ba82019111660' },
       { title: 'Native Marks on Native Lands', cat: 'CARTOGRAPHY · HISTORICAL GIS', aud: ['gis', 'design', 'teach'], img: '', blurb: 'Faded native territories over a hillshade, masked by a restored 1937 map that erases the color on purpose. Wide acclaim, about 100 sold.', meta: 'Ball State Housing and Residence Life', href: 'https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#native-marks', cta: 'Explore >', ext: true, src: '/_blob/97a8aaed6b687754a17f03f650193c0f' },
       { title: 'Oh, the Places We’ll Go!', cat: 'ILLUSTRATED MAP', aud: ['design'], img: '', blurb: 'A map of the United States in a Dr. Seuss style.', meta: '', href: 'https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#places-youll-go', cta: 'Explore >', ext: true, src: '/_blob/e98c2e3fb185c6d62fda63bacdf6095b' },
-      { title: 'Muncie Map Co.', cat: 'BUSINESS · RETAIL · DESIGN', aud: ['design', 'gis'], img: '', blurb: 'From a car trunk in 2017 to a downtown shop, voted Muncie’s best specialty and best gift store in 2022. Lines included the Purple Hippo, Pop Cities and heritage graphics.', meta: '2017 to 2024 · 15,000+ maps and artworks sold', href: 'Project-MMC.dc.html', cta: 'The story >', src: '/_blob/c8c36da303ed36912a9350f29efbc583' },
+      { title: 'Muncie Map Co.', cat: 'BUSINESS · RETAIL · DESIGN', aud: ['design', 'gis'], img: '', blurb: 'From a car trunk in 2017 to a downtown shop, voted Muncie’s best specialty and best gift store in 2022. Lines included the Purple Hippo, Pop Cities and heritage graphics.', meta: '2017 to 2024 · 15,000+ maps and artworks sold', href: 'Project-MMC.dc.html', cta: 'The Story >', src: '/_blob/c8c36da303ed36912a9350f29efbc583' },
       { title: 'Muncie Kombat and POTUS Kombat', cat: 'AI-ASSISTED DEVELOPMENT · GAME DESIGN', aud: ['ai', 'design', 'teach'], img: '', blurb: 'Arcade fighting games built for phones by directing AI coding tools, on a shared, reusable engine.', meta: 'Claude Code · JavaScript · GitHub Pages · 2026', href: 'Project-Arcade.dc.html', src: '/_blob/0c5b6126794e00395079b1ee8542b931' },
     ];
   }
@@ -244,7 +244,7 @@ class Component extends DCLogic {
       { t: 'Bolton Valley ski map', src: '/_blob/ee3b7d88f1b7886cef9d43f00b8d836b', href: '', tgt: '_self', link: false },
       { t: 'Wedding venue map', src: '/_blob/106cbd652617613d5e262cff5f9c4c37', href: '', tgt: '_self', link: false },
       { t: 'Downtown parking map', src: '/_blob/50e654dd88d990cdc0d6b5a603470d13', href: '', tgt: '_self', link: false },
-      { t: 'Thinking Big Data in Geography · 2018 (co-editor)', src: '/_blob/de3491dbdfa46f6b062ebdc0c9a1f414', href: 'https://www.jstor.org/stable/j.ctt21h4z6m', tgt: '_blank', link: true, lab: 'Read free >', pos: 'center top' }
+      { t: 'Thinking Big Data in Geography · 2018 (co-editor)', src: '/_blob/de3491dbdfa46f6b062ebdc0c9a1f414', href: 'https://www.jstor.org/stable/j.ctt21h4z6m', tgt: '_blank', link: true, lab: 'Read >', pos: 'center top' }
       ]; return rows.map(function (t) { var on = !!(s.lb && s.lb.t === t.t); return Object.assign({ lab: 'Zoom >' }, t, { view: !t.link, viewText: on ? 'Close ×' : 'View >', cur: t.link ? 'default' : 'pointer', st: 'background: #1C2B35; border-radius: 10px; overflow: hidden; cursor: ' + (t.link ? 'default' : 'pointer') + (on ? '; grid-column: 1 / -1' : ''), imgSt: on ? 'width: 100%; height: 480px; object-fit: contain; background: #0E1A20; display: block' : 'width: 100%; height: 120px; object-fit: cover; display: block' + (t.pos ? '; object-position: ' + t.pos : ''), open: function () { if (!t.link) self.setState({ lb: on ? null : t }); } }); }); })(),
       cards: data.map(function (c) {
         var on = s.open === c.title;
@@ -253,7 +253,7 @@ class Component extends DCLogic {
           imgSt: on ? 'width: 100%; height: 520px; object-fit: contain; background: #0E1A20; display: block' : 'width: 100%; height: 180px; object-fit: cover; display: block',
           noSrc: !c.src, canView: !!c.view, viewText: on ? 'Close ×' : 'View >',
           toggle: function () { self.setState({ open: on ? null : c.title }); },
-          cta: c.cta || 'Read the case study >', tgt: c.ext ? '_blank' : '_self'
+          cta: c.cta || 'The Story >', tgt: c.ext ? '_blank' : '_self'
         });
       })
     };
