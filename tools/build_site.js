@@ -1,0 +1,78 @@
+// Turns the design-draft canvas pages into plain static pages (index.html, us-of-data.html, arcade.html).
+// Run from the repo root: node tools/build_site.js
+const fs = require('fs');
+const VIEWER = 'https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#';
+const read = f => fs.readFileSync('design-draft/' + f, 'utf8');
+
+function parts(src) {
+  const t = src.match(/<x-dc>([\s\S]*?)<\/x-dc>/)[1];
+  const helmet = (t.match(/<helmet>([\s\S]*?)<\/helmet>/) || [, ''])[1];
+  const body = t.replace(/<helmet>[\s\S]*?<\/helmet>/, '');
+  const script = (src.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/) || [, ''])[1];
+  const title = (src.match(/<title>([\s\S]*?)<\/title>/) || [, 'Andy Shears'])[1];
+  return { helmet, body, script, title };
+}
+function fixLinks(s) {
+  return s.split(VIEWER).join('viewer/index.html#')
+    .replace(/Project-USData\.dc\.html/g, 'us-of-data.html')
+    .replace(/Project-Arcade\.dc\.html/g, 'arcade.html')
+    .replace(/Main\.dc\.html/g, 'index.html')
+    .replace(/\/_blob\/([0-9a-f]{32})/g, 'img/$1.jpg');
+}
+function page(p, extraHead, extraBody) {
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${p.title}</title>\n${p.helmet}\n${extraHead || ''}\n</head>\n<body>\n${p.body}\n${extraBody || ''}\n</body>\n</html>\n`;
+}
+
+// Main page: evaluate the component, then fill the template
+const main = parts(read('Main.dc.html'));
+const cls = main.script.replace('class Component extends DCLogic', 'class Component extends DCLogic');
+class DCLogic { constructor() { this.props = {}; this.state = {}; } setState() {} }
+const Comp = new Function('DCLogic', cls + '; return Component;')(DCLogic);
+const vals = new Comp().renderVals();
+const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+function fill(tpl, ctx) {
+  // loops
+  tpl = tpl.replace(/<sc-for list="\{\{(\w+)\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g, (m, list, as, inner) =>
+    (ctx[list] || []).map(item => fill(inner, Object.assign({}, ctx, { [as]: item }))).join('\n'));
+  // conditionals
+  tpl = tpl.replace(/<sc-if value="\{\{([\w.]+)\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g, (m, v, inner) => (get(ctx, v) ? fill(inner, ctx) : ''));
+  // holes
+  tpl = tpl.replace(/\{\{([\w.]+)\}\}/g, (m, v) => {
+    const x = get(ctx, v);
+    if (typeof x === 'function' || x == null) return '';
+    return String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  });
+  return tpl;
+}
+let body = main.body;
+// click handlers become data attributes the page script handles
+body = body.replace(/onClick="\{\{c\.toggle\}\}"/g, 'data-card-toggle').replace(/onClick="\{\{t\.open\}\}"/g, 'data-tile-toggle');
+let html = fill(body, vals);
+html = html.replace(/<sc-[^>]*>|<\/sc-[^>]*>/g, '');
+html = html.replace(/<div data-tile-toggle([^>]*)>([\s\S]*?)<\/div>\n<\/div>/g, (m, a, inner) => inner.includes('Zoom &gt;') ? '<div' + a + '>' + inner + '</div>\n</div>' : m);
+html = html.replace(/(font-size: 13px">)(View &gt;|View >)(<\/div>)/g, '$1<span data-view-label>View &gt;</span>$3');
+html = html.replace(/ target="_blank"/g, '');
+main.body = fixLinks(html);
+const js = `<script>
+(function(){
+ function open(el,on){var img=el.querySelector('img');
+  if(on){el.dataset.open='1';el.style.gridColumn='1 / -1';if(img){img.dataset.h=img.style.cssText;img.style.cssText='width:100%;height:480px;object-fit:contain;background:#0E1A20;display:block'}}
+  else{delete el.dataset.open;el.style.gridColumn='';if(img&&img.dataset.h!=null){img.style.cssText=img.dataset.h}}
+  var b=el.querySelector('[data-card-toggle]');if(b)b.textContent=on?'Close \\u00d7':'View >';
+  var v=el.querySelector('[data-view-label]');if(v)v.textContent=on?'Close \\u00d7':'View >';}
+ document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-card-toggle]');
+  if(b){var a=b.closest('article');open(a,!a.dataset.open);return}
+  var t=e.target.closest('[data-tile-toggle]');
+  if(t&&!e.target.closest('a')){open(t,!t.dataset.open)}
+ });
+})();
+</script>`;
+fs.writeFileSync('index.html', page(main, '', js));
+
+for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html']]) {
+  const p = parts(read(src));
+  p.body = fixLinks(p.body);
+  fs.writeFileSync(out, page(p));
+}
+console.log('built');
