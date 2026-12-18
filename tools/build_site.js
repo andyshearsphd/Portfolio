@@ -51,7 +51,7 @@ body = body.replace(/onClick="\{\{c\.toggle\}\}"/g, 'data-card-toggle').replace(
 let html = fill(body, vals);
 html = html.replace(/<sc-[^>]*>|<\/sc-[^>]*>/g, '');
 html = html.replace(/<div data-tile-toggle([^>]*)>([\s\S]*?)<\/div>\n<\/div>/g, (m, a, inner) => inner.includes('Zoom &gt;') ? '<div' + a + '>' + inner + '</div>\n</div>' : m);
-html = html.replace(/(font-size: 13px">)(View &gt;|View >)(<\/div>)/g, '$1<span data-view-label>View &gt;</span>$3');
+html = html.replace(/>(View &gt;|View >)<\/div>/g, '><span data-view-label>View &gt;</span></div>');
 html = html.replace(/ target="_blank"/g, '');
 main.body = fixLinks(html);
 const js = `<script>
@@ -59,14 +59,16 @@ const js = `<script>
  function open(el,on){var img=el.querySelector('img');
   if(on){el.dataset.open='1';el.style.gridColumn='1 / -1';if(img){img.dataset.h=img.style.cssText;img.style.cssText='width:100%;height:480px;object-fit:contain;background:#0E1A20;display:block'}}
   else{delete el.dataset.open;el.style.gridColumn='';if(img&&img.dataset.h!=null){img.style.cssText=img.dataset.h}}
-  var b=el.querySelector('[data-card-toggle]');if(b)b.textContent=on?'Close \\u00d7':'View >';
+  var b=el.querySelector('button[data-card-toggle]');if(b)b.textContent=on?'Close \\u00d7':'View >';
   var v=el.querySelector('[data-view-label]');if(v)v.textContent=on?'Close \\u00d7':'View >';}
  document.addEventListener('click',function(e){
   var b=e.target.closest('[data-card-toggle]');
   if(b){var a=b.closest('article');open(a,!a.dataset.open);return}
   var t=e.target.closest('[data-tile-toggle]');
-  if(t&&!e.target.closest('a')){open(t,!t.dataset.open)}
+  if(t&&!e.target.closest('a')){var it=t.parentElement;open(it,!it.dataset.open)}
  });
+ var tt=document.getElementById('to-top');
+ if(tt){var f=function(){var on=window.scrollY>400;tt.style.opacity=on?'1':'0';tt.style.pointerEvents=on?'auto':'none'};window.addEventListener('scroll',f,{passive:true});f();}
 })();
 </script>`;
 fs.writeFileSync('index.html', page(main, '', js));
