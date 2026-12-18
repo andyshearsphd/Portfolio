@@ -1,0 +1,66 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 7000,
+   "is_interactive": true,
+   "title": "Portfolio home (draft)",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "Project-Arcade.dc.html": {
+   "expand": "fill",
+   "h": 2600,
+   "is_interactive": true,
+   "title": "Case study: Muncie Kombat and POTUS Kombat",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "Project-USData.dc.html": {
+   "expand": "fill",
+   "h": 2600,
+   "is_interactive": true,
+   "title": "Case study: United States of Data",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-02T20:40:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "file": "Main.dc.html",
+  "view": "focused"
+ },
+ "notes": {
+  "mapviewer": {
+   "kind": "link",
+   "x": 1360,
+   "y": 2720,
+   "w": 2000,
+   "h": 1400,
+   "href": "https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU",
+   "call": {
+    "server": "Artifacts",
+    "tool": "render_artifact",
+    "input": {
+     "slug": "https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU"
+    }
+   }
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Project-USData.dc.html",
+  "Project-Arcade.dc.html"
+ ],
+ "pages": [],
+ "title": "Andy Shears Portfolio: Rough Draft"
+}

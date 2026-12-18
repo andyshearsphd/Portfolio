@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps by Andy Shears</title>
+<meta name="description" content="A zoomable map viewer for nine maps by Andy Shears, including Native Marks on Native Lands, Muncie Weird and Wonderful, the Ultimate Muncie Map, and The United States That Could've Been.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121C23;--panel:#1C2B35;--ink:#E8EEF0;--mute:#9FB3BC;--line:#2C4150;--accent:#2AAFAA;--mint:#7CFC9A;--stage:#0E1A20}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:14px 20px 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-family:'Space Grotesk',sans-serif;font-size:26px;letter-spacing:.2px}
+header .brand{font-family:'IBM Plex Mono',monospace;color:var(--mint);font-size:14px;width:100%}
+header span{color:var(--mute);font-size:14px}
+</style>
+<header><div class="brand">&gt; SHEARS.PORTFOLIO_</div><h1>Maps by Andy Shears</h1><span>Pick a map, then zoom and pan the full resolution scan.</span></header>
+
+<style>
+#strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 12px;margin:0}
+.card{flex:0 0 auto;width:132px;min-width:0;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.card img{display:block;width:100%;height:78px;object-fit:cover;border-radius:6px;background:var(--stage)}
+.card b{display:block;font-size:12.5px;line-height:1.25;margin-top:6px;font-weight:600}
+.card[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+</style>
+<nav id="strip" aria-label="Maps"></nav>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:0 20px 20px;min-height:0}
+#stageWrap{position:relative;min-height:62vh;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--stage)}
+#osd{position:absolute!important;inset:0;width:100%;height:100%}
+#tools{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#tools button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+#tools button:hover{border-color:var(--accent)}
+#tools button:focus-visible{outline:2px solid var(--accent)}
+#status{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--mute);z-index:5;pointer-events:none}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mute);z-index:6}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;overflow:auto;max-height:calc(100vh - 170px);min-height:200px}
+aside h2{margin:0 0 2px;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.25}
+aside .when{color:var(--mint);font-family:'IBM Plex Mono',monospace;font-size:13px;margin:0 0 12px}
+aside p{margin:0 0 12px;font-size:15px;color:#BFD3DA}
+aside dl{margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+aside dt{float:left;clear:left;width:112px;font-weight:600}
+aside dd{margin:0 0 4px 112px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:14px}
+.grab{display:none}
+@media (max-width:900px){
+ html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+ body{min-height:0}
+ header{padding:8px 14px 2px;gap:0}
+ header .brand,header span{display:none}
+ header h1{font-size:19px}
+ #strip{padding:4px 12px 8px;gap:8px}
+ .card{width:98px;padding:4px;border-radius:8px}
+ .card img{height:50px}
+ .card b{font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ main{display:block;position:relative;padding:0;min-height:0}
+ #stageWrap{position:absolute;inset:0 0 64px 0;min-height:0;border-radius:0;border-left:0;border-right:0}
+ #osd{touch-action:none}
+ .navigator{display:none!important}
+ #tools{left:8px;top:8px}
+ #tools button{width:46px;height:46px}
+ #status{bottom:8px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ aside{position:absolute;left:0;right:0;bottom:0;z-index:10;max-height:64px;overflow:hidden;border-radius:16px 16px 0 0;border-width:1px 0 0;padding:6px 16px 10px;min-height:0}
+ aside.open{max-height:68%;overflow:auto}
+ aside h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px;position:relative;min-height:44px;line-height:44px;margin:0}
+ aside h2::after{content:'\25B2';position:absolute;right:0;top:0;font-size:12px;color:var(--accent)}
+ aside.open h2{white-space:normal;line-height:1.25;padding-top:10px;min-height:44px}
+ aside.open h2::after{content:'\25BC'}
+ .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+ .hint{display:none}
+}
+</style>
+<main>
+ <section id="stageWrap" aria-label="Map viewer">
+  <div id="osd"></div>
+  <div id="tools">
+   <button id="zin" aria-label="Zoom in" title="Zoom in">+</button>
+   <button id="zout" aria-label="Zoom out" title="Zoom out">&minus;</button>
+   <button id="zhome" aria-label="Fit whole map" title="Fit whole map">&#8962;</button>
+  </div>
+  <div id="status" aria-live="polite">Loading</div>
+  <div id="err">The viewer library did not load. Reload the page to try again.</div>
+ </section>
+ <aside id="info" aria-live="polite"></aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>
+const MAPS=[
+ {id:"native-marks",title:"Native Marks on Native Lands",when:"Commissioned by Ball State Housing and Residence Life",
+  w:7200,h:10800,min:11,max:14,
+  text:["A display acknowledging that Ball State sits on formerly native lands. The base color layer comes from native-lands.ca, a territory database kept up to date and run by indigenous groups, with cartographic fading so overlaps between territories show through.","That color sits over a hillshade of Indiana, so the terrain shows underneath. A restored and georeferenced 1937 map of native sites and names, made by Indiana State anthropologists, is used as a mask that removes the color. That map is a very white, Anglo reading of how Native Americans used the land, so masking with it erases the color of the territories on purpose.","It drew wide acclaim and about 100 copies sold."],
+  facts:[["Client","Ball State Housing and Residence Life"],["Techniques","Faded color blends, hillshade, historic map restoration and georeferencing"]]},
+ {id:"weird-wonderful",title:"Muncie Weird and Wonderful",when:"Poster map of Muncie",
+  w:16203,h:10800,min:11,max:14,
+  text:["A map of everything weird or unusual in Muncie, from historic landmarks to head shops, art venues and public art, down to the three Puerto Vallarta restaurants. People used it to hunt for oddities they had never seen.","The look is organized chaos that still reads clearly. More than 600 copies sold at $45 each in a city of about 60,000."],
+  facts:[["Sales","600+ copies at $45"]]},
+ {id:"ultimate-muncie",title:"The Ultimate Muncie Map (first edition)",when:"Early 2019",
+  w:18900,h:18900,min:11,max:15,
+  text:["A very comprehensive map of Muncie, made to be legible and beautiful, and considered at the time the most comprehensive Muncie map possible.","About 1,200 copies sold across two editions. This is the first edition. The second edition fixed typos, went more minimalist, and showed neighborhoods as colored buildings instead of polygons."],
+  facts:[["Edition","First"],["Sales","About 1,200 across two editions"]]},
+ {id:"us-couldve-been",title:"The United States That Could've Been",when:"Made 2011, press late 2013 to early 2014",
+  w:8000,h:5647,min:11,max:13,
+  text:["A mapping experiment showing 124 states, built around secession movements.","It spread widely online in late 2013 and early 2014, with coverage including The Washington Post and Gizmodo."],
+  facts:[["States","124"],["Made","2011"]]},
+ {id:"places-youll-go",title:"Oh, the Places We'll Go!",when:"Map of the United States",
+  w:21600,h:14400,min:11,max:15,
+  text:["A map of the United States drawn in a Dr. Seuss style."],
+  facts:[]},
+ {id:"west-end",title:"Old West End Neighborhood of Muncie",when:"August 2019",
+  w:6600,h:5099,min:11,max:13,
+  text:["A historic styled map of the Old West End neighborhood of Muncie, Indiana. The graphic uses the neighborhood's period name, while the neighborhood is called the Old West End today."],
+  facts:[["Made","August 2019"],["Style","Historic"]]},
+ {id:"kirby",title:"Kirby Neighborhood of Muncie",when:"Made 2019, styled to 1902",
+  w:3300,h:2550,min:11,max:12,
+  text:["A historic styled map of the Kirby neighborhood of Muncie, Indiana. The data and look are from 1902. It was made for a homeowner in the neighborhood who owns a 1902 home."],
+  facts:[["Made","2019"],["Data and look","1902"],["Client","A neighborhood homeowner"]]},
+ {id:"lake-erie",title:"Lake Erie Fishing Map",when:"2018",
+  w:16220,h:11420,min:11,max:14,
+  text:["A fishing map of Lake Erie, made as a gift for a client's father, who was a sportfisherman."],
+  facts:[["Made","2018"],["Client","Gift for a client's father"]]},
+ {id:"basic-indiana",title:"Basic Indiana Map",when:"Published late 2021",
+  w:14400,h:21600,min:11,max:15,
+  text:["A map of Indiana, sold as the Basic Indiana Map because an Ultimate Indiana Map was planned. The Ultimate version was never finished."],
+  facts:[["Published","Late 2021"]]}
+];
+const $=id=>document.getElementById(id);
+const strip=$("strip"),info=$("info"),status=$("status");
+let viewer=null,current=null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+MAPS.forEach(m=>{
+ const b=document.createElement("button");
+ b.className="card";b.type="button";b.dataset.id=m.id;
+ b.innerHTML='<img alt="" loading="lazy" src="thumbs/'+m.id+'.jpg"><b>'+esc(m.title)+'</b>';
+ b.addEventListener("click",()=>select(m.id,true));
+ strip.appendChild(b);
+});
+
+function renderInfo(m){
+ let html='<div class="grab"></div><h2 id="ttl">'+esc(m.title)+'</h2><p class="when">'+esc(m.when)+'</p>';
+ m.text.forEach(t=>{html+='<p>'+esc(t)+'</p>'});
+ if(m.facts.length){html+='<dl>'+m.facts.map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join("")+'</dl>'}
+ html+='<p class="hint">Scroll or pinch to zoom, drag to pan. Arrow keys and + / - also work. The small box in the corner shows where you are.</p>';
+ info.innerHTML=html;info.scrollTop=0;info.classList.remove('open');
+}
+info.addEventListener('click',function(e){if(e.target.closest('#ttl,.grab')&&matchMedia('(max-width:900px)').matches){info.classList.toggle('open')}});
+
+function source(m){
+ return {
+  width:m.w,height:m.h,tileSize:4096,tileOverlap:0,minLevel:m.min,maxLevel:m.max,
+  getTileUrl:function(level,x,y){return "tiles/"+m.id+"/"+level+"/"+x+"_"+y+".webp"}
+ };
+}
+
+function select(id,push){
+ const m=MAPS.find(x=>x.id===id)||MAPS[0];
+ current=m;
+ document.querySelectorAll(".card").forEach(c=>{
+  const on=c.dataset.id===m.id;
+  if(on){c.setAttribute("aria-current","true");c.scrollIntoView({block:"nearest",inline:"nearest"})}else{c.removeAttribute("aria-current")}
+ });
+ renderInfo(m);
+ document.title=m.title+" | Maps by Andy Shears";
+ if(push&&location.hash!=="#"+m.id){try{history.replaceState(null,"","#"+m.id)}catch(e){location.hash=m.id}}
+ if(!viewer)return;
+ status.textContent="Loading "+m.title;
+ viewer.open(source(m));
+}
+
+function boot(){
+ if(!window.OpenSeadragon){$("err").style.display="flex";status.style.display="none";return}
+ viewer=OpenSeadragon({
+  element:$("osd"),
+  showNavigationControl:false,showNavigator:true,navigatorPosition:"BOTTOM_RIGHT",
+  navigatorSizeRatio:0.18,navigatorMaintainSizeRatio:true,
+  navigatorBackground:"#0E1A20",navigatorBorderColor:"#2AAFAA",
+  gestureSettingsMouse:{clickToZoom:false,scrollToZoom:true},
+  gestureSettingsTouch:{pinchToZoom:true,flickEnabled:true},
+  constrainDuringPan:true,visibilityRatio:0.6,minZoomImageRatio:0.8,maxZoomPixelRatio:2,
+  defaultZoomLevel:0,animationTime:0.6,springStiffness:8,
+  imageLoaderLimit:6,immediateRender:false,blendTime:0.15,
+  zoomPerClick:1.6,zoomPerScroll:1.25
+ });
+ viewer.addHandler("open",()=>{status.textContent="Loaded. Zoom in for detail."});
+ viewer.addHandler("open-failed",()=>{status.textContent="This map could not be opened."});
+ viewer.addHandler("tile-load-failed",()=>{status.textContent="Some tiles did not load. Try zooming again."});
+ $("zin").onclick=()=>viewer.viewport.zoomBy(1.6);
+ $("zout").onclick=()=>viewer.viewport.zoomBy(1/1.6);
+ $("zhome").onclick=()=>viewer.viewport.goHome();
+ select((location.hash||"").slice(1)||MAPS[0].id,false);
+}
+
+addEventListener("hashchange",()=>{
+ const id=(location.hash||"").slice(1);
+ if(id&&(!current||current.id!==id)&&MAPS.some(x=>x.id===id))select(id,false);
+});
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",boot)}else{boot()}
+</script>
+</body>
+</html>
