@@ -16,6 +16,7 @@ function fixLinks(s) {
   return s.split(VIEWER).join('viewer/index.html#')
     .replace(/Project-USData\.dc\.html/g, 'us-of-data.html')
     .replace(/Project-Arcade\.dc\.html/g, 'arcade.html')
+    .replace(/Project-MMC\.dc\.html/g, 'muncie-map-co.html')
     .replace(/Main\.dc\.html/g, 'index.html')
     .replace(/\/_blob\/([0-9a-f]{32})/g, 'img/$1.jpg');
 }
@@ -70,7 +71,7 @@ const js = `<script>
 </script>`;
 fs.writeFileSync('index.html', page(main, '', js));
 
-for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html']]) {
+for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html'], ['Project-MMC.dc.html', 'muncie-map-co.html']]) {
   const p = parts(read(src));
   p.body = fixLinks(p.body);
   fs.writeFileSync(out, page(p));

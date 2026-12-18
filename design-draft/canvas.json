@@ -28,6 +28,15 @@
    "w": 1280,
    "x": 1360,
    "y": 0
+  },
+  "Project-MMC.dc.html": {
+   "expand": "fill",
+   "h": 2800,
+   "is_interactive": true,
+   "title": "Muncie Map Co. 2017 to 2024",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -59,7 +68,8 @@
  "order": [
   "Main.dc.html",
   "Project-USData.dc.html",
-  "Project-Arcade.dc.html"
+  "Project-Arcade.dc.html",
+  "Project-MMC.dc.html"
  ],
  "pages": [],
  "title": "Andy Shears Portfolio: Rough Draft"
