@@ -153,7 +153,7 @@ a{color:#2AAFAA}a:hover{color:#7FE0DB}
 <div onClick="{{t.open}}" style="{{t.st}}">
 <img src="{{t.src}}" alt="{{t.t}}" style="{{t.imgSt}}">
 <div style="padding: 12px 14px; font-size: 14px; line-height: 1.4">{{t.t}}
-<sc-if value="{{t.link}}" hint-placeholder-val="{{ false }}"><div><a href="{{t.href}}" target="{{t.tgt}}" style="font-weight: 600; text-decoration: none; font-size: 13px">Zoom &gt;</a></div></sc-if><sc-if value="{{t.view}}" hint-placeholder-val="{{ false }}"><div style="color: #2AAFAA; font-weight: 600; font-size: 13px">{{t.viewText}}</div></sc-if></div>
+<sc-if value="{{t.link}}" hint-placeholder-val="{{ false }}"><div><a href="{{t.href}}" target="{{t.tgt}}" style="font-weight: 600; text-decoration: none; font-size: 13px">{{t.lab}}</a></div></sc-if><sc-if value="{{t.view}}" hint-placeholder-val="{{ false }}"><div style="color: #2AAFAA; font-weight: 600; font-size: 13px">{{t.viewText}}</div></sc-if></div>
 </div>
 </sc-for>
 </div>
@@ -243,8 +243,9 @@ class Component extends DCLogic {
       { t: 'Hyde Park Township', src: '/_blob/410641a77908447332c748d24ae3fc5b', href: '', tgt: '_self', link: false },
       { t: 'Bolton Valley ski map', src: '/_blob/ee3b7d88f1b7886cef9d43f00b8d836b', href: '', tgt: '_self', link: false },
       { t: 'Wedding venue map', src: '/_blob/106cbd652617613d5e262cff5f9c4c37', href: '', tgt: '_self', link: false },
-      { t: 'Downtown parking map', src: '/_blob/50e654dd88d990cdc0d6b5a603470d13', href: '', tgt: '_self', link: false }
-      ]; return rows.map(function (t) { var on = !!(s.lb && s.lb.t === t.t); return Object.assign({}, t, { view: !t.link, viewText: on ? 'Close ×' : 'View >', cur: t.link ? 'default' : 'pointer', st: 'background: #1C2B35; border-radius: 10px; overflow: hidden; cursor: ' + (t.link ? 'default' : 'pointer') + (on ? '; grid-column: 1 / -1' : ''), imgSt: on ? 'width: 100%; height: 480px; object-fit: contain; background: #0E1A20; display: block' : 'width: 100%; height: 120px; object-fit: cover; display: block', open: function () { if (!t.link) self.setState({ lb: on ? null : t }); } }); }); })(),
+      { t: 'Downtown parking map', src: '/_blob/50e654dd88d990cdc0d6b5a603470d13', href: '', tgt: '_self', link: false },
+      { t: 'Thinking Big Data in Geography · 2018 (co-editor)', src: '/_blob/de3491dbdfa46f6b062ebdc0c9a1f414', href: 'https://www.jstor.org/stable/j.ctt21h4z6m', tgt: '_blank', link: true, lab: 'Read free >', pos: 'center top' }
+      ]; return rows.map(function (t) { var on = !!(s.lb && s.lb.t === t.t); return Object.assign({ lab: 'Zoom >' }, t, { view: !t.link, viewText: on ? 'Close ×' : 'View >', cur: t.link ? 'default' : 'pointer', st: 'background: #1C2B35; border-radius: 10px; overflow: hidden; cursor: ' + (t.link ? 'default' : 'pointer') + (on ? '; grid-column: 1 / -1' : ''), imgSt: on ? 'width: 100%; height: 480px; object-fit: contain; background: #0E1A20; display: block' : 'width: 100%; height: 120px; object-fit: cover; display: block' + (t.pos ? '; object-position: ' + t.pos : ''), open: function () { if (!t.link) self.setState({ lb: on ? null : t }); } }); }); })(),
       cards: data.map(function (c) {
         var on = s.open === c.title;
         return Object.assign({}, c, {
