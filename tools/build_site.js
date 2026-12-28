@@ -13,7 +13,7 @@ function parts(src) {
   return { helmet, body, script, title };
 }
 function fixLinks(s) {
-  return s.split(VIEWER).join('viewer/index.html#')
+  return s.split(VIEWER).join('viewer/index.html?from=portfolio#')
     .replace(/Project-USData\.dc\.html/g, 'us-of-data.html')
     .replace(/Project-Arcade\.dc\.html/g, 'arcade.html')
     .replace(/Project-MMC\.dc\.html/g, 'muncie-map-co.html')
