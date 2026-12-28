@@ -1,4 +1,4 @@
-// Turns the design-draft canvas pages into plain static pages (index.html, us-of-data.html, arcade.html).
+// Turns the design-draft canvas pages into plain static pages (index.html, us-of-data.html, arcade.html, muncie-map-co.html).
 // Run from the repo root: node tools/build_site.js
 const fs = require('fs');
 const VIEWER = 'https://claude.ai/artifact/UqSRqxYDEFvvfTAKbnkJsU#';
@@ -36,11 +36,36 @@ function page(p, extraHead, extraBody) {
   return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${p.title}</title>\n${p.helmet}\n${p.og || ''}${extraHead || ''}\n</head>\n<body>\n${p.body}\n${extraBody || ''}\n</body>\n</html>\n`;
 }
 
+// Home page only: smaller images, lazy loading, repeated inline styles folded into classes
+function slim(doc) {
+  let n = 0;
+  doc = doc.replace(/<img ([^>]*)>/g, (m, a) => {
+    a = a.replace(/src="img\/([0-9a-f]{32})\.jpg"/, (s, id) => fs.existsSync(`img/web/${id}.webp`) ? `src="img/web/${id}.webp"` : s);
+    // the first two images are the hero map and portrait, so they load right away
+    return `<img ${n++ < 2 ? '' : 'loading="lazy" '}decoding="async" ${a}>`;
+  });
+  const count = {};
+  doc.replace(/ style="([^"]*)"/g, (m, v) => { count[v] = (count[v] || 0) + 1; });
+  // images keep inline styles because the open/close script swaps them
+  const names = new Map(Object.keys(count).filter(v => count[v] > 2).map((v, i) => [v, 's' + i]));
+  doc = doc.replace(/<(?!img\b)([a-z][a-z0-9]*)\b([^<>]*?) style="([^"]*)"([^<>]*)>/g, (m, tag, a, v, b) => {
+    const c = names.get(v);
+    if (!c) return m;
+    let rest = a + b;
+    rest = / class="/.test(rest) ? rest.replace(/ class="([^"]*)"/, ` class="$1 ${c}"`) : ` class="${c}"` + rest;
+    return `<${tag}${rest}>`;
+  });
+  // doubled class name so these still outrank element rules such as a:hover, as inline styles did
+  const css = [...names].map(([v, c]) => `.${c}.${c}{${v.replace(/&quot;/g, '"')}}`).join('\n');
+  return doc.replace(/<\/style>\s*<style>\n?/g, '\n')
+    .replace(/<style>/, `<style>\n${css}`)
+    .replace(/\n\s*\n+/g, '\n');
+}
+
 // Main page: evaluate the component, then fill the template
 const main = parts(read('Main.dc.html'));
-const cls = main.script.replace('class Component extends DCLogic', 'class Component extends DCLogic');
 class DCLogic { constructor() { this.props = {}; this.state = {}; } setState() {} }
-const Comp = new Function('DCLogic', cls + '; return Component;')(DCLogic);
+const Comp = new Function('DCLogic', main.script + '; return Component;')(DCLogic);
 const vals = new Comp().renderVals();
 const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function fill(tpl, ctx) {
@@ -62,7 +87,6 @@ let body = main.body;
 body = body.replace(/onClick="\{\{c\.toggle\}\}"/g, 'data-card-toggle').replace(/onClick="\{\{t\.open\}\}"/g, 'data-tile-toggle');
 let html = fill(body, vals);
 html = html.replace(/<sc-[^>]*>|<\/sc-[^>]*>/g, '');
-html = html.replace(/<div data-tile-toggle([^>]*)>([\s\S]*?)<\/div>\n<\/div>/g, (m, a, inner) => inner.includes('Zoom &gt;') ? '<div' + a + '>' + inner + '</div>\n</div>' : m);
 html = html.replace(/>(View &gt;|View >)<\/div>/g, '><span data-view-label>View &gt;</span></div>');
 html = html.replace(/ target="_blank"/g, '');
 main.body = fixLinks(html);
@@ -84,7 +108,7 @@ const js = `<script>
 })();
 </script>`;
 main.og = OG['index.html'];
-fs.writeFileSync('index.html', page(main, '', js));
+fs.writeFileSync('index.html', slim(page(main, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', js)));
 
 for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html'], ['Project-MMC.dc.html', 'muncie-map-co.html']]) {
   const p = parts(read(src));

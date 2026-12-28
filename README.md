@@ -7,4 +7,9 @@ Andy Shears: cartographer, GIS specialist, graphic designer.
 
 ## Site
 
-`index.html`, `us-of-data.html` and `arcade.html` are the portfolio pages, built from `design-draft/` by `node tools/build_site.js`. Images live in `img/`. Cards marked "Image coming soon" are placeholders for photos still to be added with the same file names. Serve the repo root (for example with GitHub Pages) and the map viewer is at `viewer/`.
+`index.html`, `us-of-data.html`, `arcade.html` and `muncie-map-co.html` are built from `design-draft/`:
+
+    python3 tools/optimize_images.py   # after adding or changing home page images
+    node tools/build_site.js
+
+Full-size images live in `img/`; the home page loads the smaller copies in `img/web/`. Edit the sources in `design-draft/`, not the built pages. The map viewer is in `viewer/`.
