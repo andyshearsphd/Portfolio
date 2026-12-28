@@ -20,8 +20,20 @@ function fixLinks(s) {
     .replace(/Main\.dc\.html/g, 'index.html')
     .replace(/\/_blob\/([0-9a-f]{32})/g, 'img/$1.jpg');
 }
+const SITE = 'https://andyshearsphd.github.io/Portfolio/';
+const esc = x => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+function og(title, desc, file, img, alt) {
+  const u = SITE + file, i = SITE + 'img/' + img + '.jpg';
+  return `<meta name="description" content="${esc(desc)}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Andy Shears">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:url" content="${u}">\n<meta property="og:image" content="${i}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="627">\n<meta property="og:image:alt" content="${esc(alt)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${esc(title)}">\n<meta name="twitter:description" content="${esc(desc)}">\n<meta name="twitter:image" content="${i}">\n`;
+}
+const OG = {
+  'index.html': og('Andy Shears, PhD: Cartographer, GIS and design', 'Cartographer, GIS specialist and graphic designer with a Ph.D. in Geography. I make places make sense.', '', 'og-home', 'A colorful map of Muncie next to the name Andy Shears, PhD'),
+  'muncie-map-co.html': og('Muncie Map Co. 2017 to 2024', 'The map shop I ran for seven years, from a car trunk to a downtown storefront.', 'muncie-map-co.html', 'og-mmc', 'The Muncie Map Co. storefront window'),
+  'us-of-data.html': og('The United States of Data: Andy Shears', 'Eight designs built from raw geospatial data, for every state, DC, the territories and 31 national parks.', 'us-of-data.html', 'og-usdata', 'A gallery wall of The United States of Data prints'),
+  'arcade.html': og('Muncie Kombat and POTUS Kombat: Andy Shears', 'Two arcade fighting games for phones, one set in Muncie and one starring the US presidents.', 'arcade.html', 'og-arcade', 'A fight scene from Muncie Kombat')
+};
 function page(p, extraHead, extraBody) {
-  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${p.title}</title>\n${p.helmet}\n${extraHead || ''}\n</head>\n<body>\n${p.body}\n${extraBody || ''}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${p.title}</title>\n${p.helmet}\n${p.og || ''}${extraHead || ''}\n</head>\n<body>\n${p.body}\n${extraBody || ''}\n</body>\n</html>\n`;
 }
 
 // Main page: evaluate the component, then fill the template
@@ -71,11 +83,13 @@ const js = `<script>
  if(tt){var f=function(){var on=window.scrollY>400;tt.style.opacity=on?'1':'0';tt.style.pointerEvents=on?'auto':'none'};window.addEventListener('scroll',f,{passive:true});f();}
 })();
 </script>`;
+main.og = OG['index.html'];
 fs.writeFileSync('index.html', page(main, '', js));
 
 for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html'], ['Project-MMC.dc.html', 'muncie-map-co.html']]) {
   const p = parts(read(src));
   p.body = fixLinks(p.body);
+  p.og = OG[out];
   fs.writeFileSync(out, page(p));
 }
 console.log('built');
