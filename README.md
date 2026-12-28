@@ -9,7 +9,7 @@ Andy Shears: cartographer, GIS specialist, graphic designer.
 
 `index.html`, `us-of-data.html`, `arcade.html` and `muncie-map-co.html` are built from `design-draft/`:
 
-    python3 tools/optimize_images.py   # after adding or changing home page images
+    python3 tools/optimize_images.py   # after adding or changing page images
     node tools/build_site.js
 
-Full-size images live in `img/`; the home page loads the smaller copies in `img/web/`. Edit the sources in `design-draft/`, not the built pages. The map viewer is in `viewer/`.
+Full-size images live in `img/`; the pages load the smaller copies in `img/web/`. Edit the sources in `design-draft/`, not the built pages. The map viewer is in `viewer/`.

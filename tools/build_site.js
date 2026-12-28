@@ -36,13 +36,13 @@ function page(p, extraHead, extraBody) {
   return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${p.title}</title>\n${p.helmet}\n${p.og || ''}${extraHead || ''}\n</head>\n<body>\n${p.body}\n${extraBody || ''}\n</body>\n</html>\n`;
 }
 
-// Home page only: smaller images, lazy loading, repeated inline styles folded into classes
-function slim(doc) {
+// Every page: smaller images, lazy loading, repeated inline styles folded into classes
+function slim(doc, eager) {
   let n = 0;
   doc = doc.replace(/<img ([^>]*)>/g, (m, a) => {
     a = a.replace(/src="img\/([0-9a-f]{32})\.jpg"/, (s, id) => fs.existsSync(`img/web/${id}.webp`) ? `src="img/web/${id}.webp"` : s);
-    // the first two images are the hero map and portrait, so they load right away
-    return `<img ${n++ < 2 ? '' : 'loading="lazy" '}decoding="async" ${a}>`;
+    // images at the top of the page load right away, the rest as you scroll
+    return `<img ${n++ < eager ? '' : 'loading="lazy" '}decoding="async" ${a}>`;
   });
   const count = {};
   doc.replace(/ style="([^"]*)"/g, (m, v) => { count[v] = (count[v] || 0) + 1; });
@@ -108,12 +108,12 @@ const js = `<script>
 })();
 </script>`;
 main.og = OG['index.html'];
-fs.writeFileSync('index.html', slim(page(main, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', js)));
+fs.writeFileSync('index.html', slim(page(main, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', js), 2));
 
 for (const [src, out] of [['Project-USData.dc.html', 'us-of-data.html'], ['Project-Arcade.dc.html', 'arcade.html'], ['Project-MMC.dc.html', 'muncie-map-co.html']]) {
   const p = parts(read(src));
   p.body = fixLinks(p.body);
   p.og = OG[out];
-  fs.writeFileSync(out, page(p));
+  fs.writeFileSync(out, slim(page(p, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'), 1));
 }
 console.log('built');
